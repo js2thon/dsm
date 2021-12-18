@@ -87,6 +87,9 @@ DATABASES = {
         'PORT': 3306,
         'USER': 'root',
         'PASSWORD': 'root',
+    },
+    'mongodb': {
+        'ENGINE': None,
     }
 }
 
