@@ -9,3 +9,8 @@ class SensitiveDataViewSet(ModelViewSet):
     queryset = BaseSensitiveInfo.objects.all()
     serializer_class = SensitiveDataSerializer
 
+
+
+
+
+
