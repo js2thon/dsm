@@ -25,4 +25,5 @@ reader = easyocr.Reader(['ch_sim','en'],gpu=False)
 
 result = reader.readtext('test001.png')
 
-print(result)
+for i in result:
+    print(i[-2:])
