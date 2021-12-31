@@ -6,7 +6,7 @@ from .models import  BaseSensitiveInfo
 # Create your views here.
 
 class SensitiveDataViewSet(ModelViewSet):
-    queryset = BaseSensitiveInfo.objects.all()
+    queryset = BaseSensitiveInfo.objects.all()[:5]
     serializer_class = SensitiveDataSerializer
 
 
