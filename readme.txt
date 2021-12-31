@@ -1,14 +1,19 @@
-This is data classify and tag project by django.
-Add api to query data by django-rest-framework,please use postman access api
-api:http://127.0.0.1:8000/getdata
+这是一个基于Python Django框架开发的数据安全治理的DEMO项目，主要给数据库资产进行分类、分级、打标。
+1.管理后台访问：https://127.0.0.1:8000/admin
+2.数据API接口：https://127.0.0.1:8000/data
 
+2021.12.31
+1.项目启用HTTPS加密功能
+2.启用数据接口分页功能
+
+2021.12.30
+git使用基本方法
 ++++git tips++++
 工作区-->暂存区-->版本库
 
 0.初始化
 git init 文件夹名
 git status # 查看git管理文件夹的状态
-
 
 1.提交到暂存区
 1.1. git add .  #提交当前文件夹里所有文件到暂存区
@@ -31,12 +36,9 @@ git remote
 git remote add origin https://gitee.com/js2thon/dsm.git
 git push origin master
 
-
-
 4.回退到版本库某个版本
 git log #查看历史版本
 git reset --hard  版本号
-
 
 5.拉取其他开源代码
 git clone https://gitee.com/xxx/xxx
