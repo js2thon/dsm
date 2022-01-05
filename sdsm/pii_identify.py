@@ -77,3 +77,4 @@ if __name__ == '__main__':
                 print(type(result_str))
                 with open('db_classify_result.txt','a+',encoding='utf-8') as f:
                     f.write(result_str)
+
