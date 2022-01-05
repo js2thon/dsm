@@ -56,11 +56,13 @@ class DB:
 
     # 获取字段内容
     def get_content(self,database,table,column):
-        self.cursor.execute("select %s from %s.%s limit 1" %(column,database,table))
-        content = self.cursor.fetchall()
-        print(content)
-        if content:
-            return content[:][0]
+        # 增加采样数据，抽取3条数据进行验证
+        self.cursor.execute("select %s from %s.%s limit 3" %(column,database,table))
+        contents = self.cursor.fetchall()
+        if contents:
+            return contents
+        else:
+            return tuple()
 
 if __name__ == '__main__':
     db = DB('127.0.0.1','root','root')
@@ -70,11 +72,14 @@ if __name__ == '__main__':
         for table in tables:
             columns = db.get_column(database,table)
             for column in columns:
-                data = db.get_content(database,table,column)
-                data_str = str(data)
-                result = [database,table,column,check_phone(data_str)]
-                result_str = str(result) + "\r\n"
-                print(type(result_str))
-                with open('db_classify_result.txt','a+',encoding='utf-8') as f:
-                    f.write(result_str)
+                querydata = db.get_content(database,table,column)
+                print(type(querydata),querydata)
+                for data in querydata:
+                    print(type(data),data)
+                    data_str = str(data[0])
+                    print(type(data_str),data_str)
+                    result = [database,table,column,check_phone(data_str)]
+                    result_str = str(result) + "\r\n"
+                    with open('db_classify_result.txt','a+',encoding='utf-8') as f:
+                        f.write(result_str)
 
