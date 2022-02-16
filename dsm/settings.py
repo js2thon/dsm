@@ -86,7 +86,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'dsm',
         'HOST': '127.0.0.1',
-        'PORT': 3306,
+        'PORT': 3307,
         'USER': 'root',
         'PASSWORD': 'root',
     },

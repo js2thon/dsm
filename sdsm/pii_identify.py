@@ -12,18 +12,18 @@ def check_phone(value):
                 return '手机号', value
             else:
                 return '非法输入',value
-            # print('手机号', value)
         except ValueError:
             return '非法输入',value
     else:
         return '非法输入',value
 
 class DB:
-    def __init__(self,ip,username,password):
+    def __init__(self,ip,username,password,port):
         self.ip = ip
+        self.port = port
         self.username = username
         self.password = password
-        self.db = pymysql.connect(host=self.ip,user=self.username,password=self.password)
+        self.db = pymysql.connect(host=self.ip,user=self.username,password=self.password,port=self.port)
         self.cursor = self.db.cursor()
 
     # 通过schemata获取所有数据库名称
@@ -32,7 +32,7 @@ class DB:
         database_list = self.cursor.fetchall()
         result = []
         for line in database_list:
-            if line[0] not in ['information_schema','mysql','performance_schema']:
+            if line[0] not in ['information_schema','mysql','performance_schema','hadoop_hive']:
                 result.append(line[0])
         return result
 
@@ -56,8 +56,8 @@ class DB:
 
     # 获取字段内容
     def get_content(self,database,table,column):
-        # 增加采样数据，抽取3条数据进行验证
-        self.cursor.execute("select %s from %s.%s limit 3" %(column,database,table))
+        # 增加采样数据，随机抽取5条数据进行验证，暂不考虑SQL查询语句性能
+        self.cursor.execute("select %s from %s.%s order by rand() limit 5" %(column,database,table))
         contents = self.cursor.fetchall()
         if contents:
             return contents
@@ -65,7 +65,8 @@ class DB:
             return tuple()
 
 if __name__ == '__main__':
-    db = DB('127.0.0.1','root','root')
+    db = DB('127.0.0.1','root','root',3307)
+    target_db = pymysql.connect(host='127.0.0.1',user='root',password='root',port=3307,database='dsm')
     databases = db.get_database()
     for database in databases:
         tables = db.get_table(database)
@@ -73,13 +74,24 @@ if __name__ == '__main__':
             columns = db.get_column(database,table)
             for column in columns:
                 querydata = db.get_content(database,table,column)
-                print(type(querydata),querydata)
                 for data in querydata:
-                    print(type(data),data)
                     data_str = str(data[0])
-                    print(type(data_str),data_str)
-                    result = [database,table,column,check_phone(data_str)]
-                    result_str = str(result) + "\r\n"
-                    with open('db_classify_result.txt','a+',encoding='utf-8') as f:
-                        f.write(result_str)
+                    result = [database,table,column,check_phone(data_str)[1],check_phone(data_str)[0]]
+                    ## save to mysql
+                    database_name = result[0]
+                    table_name = result[1]
+                    column_name = result[2]
+                    simpling01 = result[3]
+                    classify = result[4]
+                    args = (database_name,table_name,column_name,simpling01,classify)
+                    print(args)
+                    sql = """insert into sdsm_metadata(database_name,table_name,column_name,simpling01,classify) values (%s,%s,%s,%s,%s)"""
+                    cursor = target_db.cursor()
+                    cursor.execute(sql,args)
+                    target_db.commit()
+                    ## save to local file
+                    # result_str = str(result) + "\r\n"
+                    # with open('db_classify_result.txt','a+',encoding='utf-8') as f:
+                    #     f.write(result_str)
 
+    target_db.close()
