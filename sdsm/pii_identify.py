@@ -1,21 +1,48 @@
 import re
 import pymysql
 
-# 通过正则识别手机号方法
-def check_phone(value):
-    if len(value.rstrip()) >= 11:
-        value_format = value.rstrip()[-11:]
+# 识别个人信息方法
+def identify_info(value):
+    # 识别手机号
+    def identify_phone(value):
         try:
-            int(value_format)
+            int(value)
             phone_pattern = '^[1](([3][0-9])|([4][5-9])|([5][0-3,5-9])|([6][5,6])|([7][0-8])|([8][0-9])|([9][1,8,9]))[0-9]{8}$'
-            if re.match(phone_pattern, value_format):
+            if re.match(phone_pattern, value):
                 return '手机号', value
             else:
-                return '非法输入',value
+                return '非法输入', value
         except ValueError:
-            return '非法输入',value
+            return '非法输入', value
+
+    # 识别身份证号
+    def identify_pii(value):
+        str_to_int = {'0': 0, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5,
+                      '6': 6, '7': 7, '8': 8, '9': 9, 'X': 10}
+        check_dict = {0: '1', 1: '0', 2: 'X', 3: '9', 4: '8', 5: '7',
+                      6: '6', 7: '5', 8: '4', 9: '3', 10: '2'}
+        if len(value) != 18:
+            # raise TypeError(u'请输入标准的第二代身份证号码')
+            return '非法输入', value
+        try:
+            check_num = 0
+            for index, num in enumerate(value):
+                if index == 17:
+                    verify_code = check_dict.get(check_num % 11)
+                    if num == verify_code:
+                        # print(u"身份证号: %s, 校验通过," % value)
+                        return '身份证号', value
+                    else:
+                        # print(u"身份证号: %s, 校验不通过, 正确尾号应该为：%s," % (value, verify_code))
+                        return '非法输入', value
+                check_num += str_to_int.get(num) * (2 ** (17 - index) % 11)
+        except TypeError:
+                return '非法输入', value
+
+    if identify_phone(value)[0] == '手机号':
+        return identify_phone(value)
     else:
-        return '非法输入',value
+        return identify_pii(value)
 
 class DB:
     def __init__(self,ip,username,password,port):
@@ -57,7 +84,7 @@ class DB:
     # 获取字段内容
     def get_content(self,database,table,column):
         # 增加采样数据，随机抽取5条数据进行验证，暂不考虑SQL查询语句性能
-        self.cursor.execute("select %s from %s.%s order by rand() limit 5" %(column,database,table))
+        self.cursor.execute("select %s from %s.%s order by rand() limit 3" %(column,database,table))
         contents = self.cursor.fetchall()
         if contents:
             return contents
@@ -66,7 +93,7 @@ class DB:
 
 if __name__ == '__main__':
     db = DB('127.0.0.1','root','root',3307)
-    target_db = pymysql.connect(host='127.0.0.1',user='root',password='root',port=3307,database='dsm')
+    # target_db = pymysql.connect(host='127.0.0.1',user='root',password='root',port=3307,database='dsm')
     databases = db.get_database()
     for database in databases:
         tables = db.get_table(database)
@@ -76,22 +103,24 @@ if __name__ == '__main__':
                 querydata = db.get_content(database,table,column)
                 for data in querydata:
                     data_str = str(data[0])
-                    result = [database,table,column,check_phone(data_str)[1],check_phone(data_str)[0]]
+                    result = [database,table,column,identify_info(data_str)[1],identify_info(data_str)[0]]
+                    print(result)
                     ## save to mysql
-                    database_name = result[0]
-                    table_name = result[1]
-                    column_name = result[2]
-                    simpling01 = result[3]
-                    classify = result[4]
-                    args = (database_name,table_name,column_name,simpling01,classify)
-                    print(args)
-                    sql = """insert into sdsm_metadata(database_name,table_name,column_name,simpling01,classify) values (%s,%s,%s,%s,%s)"""
-                    cursor = target_db.cursor()
-                    cursor.execute(sql,args)
-                    target_db.commit()
-                    ## save to local file
-                    # result_str = str(result) + "\r\n"
-                    # with open('db_classify_result.txt','a+',encoding='utf-8') as f:
-                    #     f.write(result_str)
+                    # database_name = result[0]
+                    # table_name = result[1]
+                    # column_name = result[2]
+                    # simpling01 = result[3]
+                    # classify = result[4]
+                    # args = (database_name,table_name,column_name,simpling01,classify)
+                    # print(args)
+                    # sql = """insert into sdsm_metadata(database_name,table_name,column_name,simpling01,classify) values (%s,%s,%s,%s,%s)"""
+                    # cursor = target_db.cursor()
+                    # cursor.execute(sql,args)
+                    # target_db.commit()
+                    # # save to local file
+                    result_str = str(result) + "\r\n"
+                    print(result_str)
+                    with open('db_classify_result.txt','a+',encoding='utf-8') as f:
+                        f.write(result_str)
 
-    target_db.close()
+    # target_db.close()
