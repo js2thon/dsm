@@ -39,10 +39,34 @@ def identify_info(value):
         except TypeError:
                 return '非法输入', value
 
+    # 识别银行卡
+    def identify_bank_card(value):
+        total = 0
+        card_num_length = len(value)
+        if card_num_length <= 11:
+            return ('非法输入', value)
+        for item in range(1, card_num_length + 1):
+            try:
+                t = int(value[card_num_length - item])
+                if item % 2 == 0:
+                    t *= 2
+                    total += t if t < 10 else t % 10 + t // 10
+                else:
+                    total += t
+            except ValueError:
+                return ('非法输入', value)
+        if total % 10 == 0:
+            return ('银行卡号', value)
+        else:
+            return ('非法输入', value)
+
+    # 数据库结果集识别结果输出
     if identify_phone(value)[0] == '手机号':
         return identify_phone(value)
-    else:
+    elif identify_pii(value)[0] == '身份证号':
         return identify_pii(value)
+    else:
+        return identify_bank_card(value)
 
 class DB:
     def __init__(self,ip,username,password,port):
@@ -92,8 +116,8 @@ class DB:
             return tuple()
 
 if __name__ == '__main__':
-    db = DB('127.0.0.1','root','root',3307)
-    # target_db = pymysql.connect(host='127.0.0.1',user='root',password='root',port=3307,database='dsm')
+    db = DB('127.0.0.1','root','root',3306)
+    target_db = pymysql.connect(host='127.0.0.1',user='root',password='root',port=3307,database='dsm')
     databases = db.get_database()
     for database in databases:
         tables = db.get_table(database)
@@ -105,22 +129,22 @@ if __name__ == '__main__':
                     data_str = str(data[0])
                     result = [database,table,column,identify_info(data_str)[1],identify_info(data_str)[0]]
                     print(result)
-                    ## save to mysql
-                    # database_name = result[0]
-                    # table_name = result[1]
-                    # column_name = result[2]
-                    # simpling01 = result[3]
-                    # classify = result[4]
-                    # args = (database_name,table_name,column_name,simpling01,classify)
-                    # print(args)
-                    # sql = """insert into sdsm_metadata(database_name,table_name,column_name,simpling01,classify) values (%s,%s,%s,%s,%s)"""
-                    # cursor = target_db.cursor()
-                    # cursor.execute(sql,args)
-                    # target_db.commit()
+                    # # save to mysql
+                    database_name = result[0]
+                    table_name = result[1]
+                    column_name = result[2]
+                    simpling01 = result[3]
+                    classify = result[4]
+                    args = (database_name,table_name,column_name,simpling01,classify)
+                    print(args)
+                    sql = """insert into sdsm_metadata(database_name,table_name,column_name,simpling01,classify) values (%s,%s,%s,%s,%s)"""
+                    cursor = target_db.cursor()
+                    cursor.execute(sql,args)
+                    target_db.commit()
                     # # save to local file
-                    result_str = str(result) + "\r\n"
-                    print(result_str)
-                    with open('db_classify_result.txt','a+',encoding='utf-8') as f:
-                        f.write(result_str)
+                    # result_str = str(result) + "\r\n"
+                    # print(result_str)
+                    # with open('db_classify_result.txt','a+',encoding='utf-8') as f:
+                    #     f.write(result_str)
 
-    # target_db.close()
+    target_db.close()
