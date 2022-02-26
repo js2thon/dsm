@@ -6,7 +6,7 @@ import pymysql
 # 1.建立数据库链接，读取数据库字段
 conn = pymysql.connect(host='127.0.0.1',user='root',password='root',database='encrypt_db',port=3308)
 cursor = conn.cursor()
-sql = '''select * from t_encrypt -- where phone='18516014911\''''
+sql = '''select * from t_encrypt -- where phone='18516014955\''''
 cursor.execute(sql)
 # conn.commit()
 results = cursor.fetchall()
