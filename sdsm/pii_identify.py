@@ -1,6 +1,7 @@
 import re
 import pymysql
 
+
 # 识别个人信息方法
 def identify_info(value):
     # 识别手机号
@@ -69,12 +70,13 @@ def identify_info(value):
         return identify_bank_card(value)
 
 class DB:
-    def __init__(self,ip,username,password,port):
+    def __init__(self,ip,username,password,port,database):
         self.ip = ip
         self.port = port
+        self.database = database
         self.username = username
         self.password = password
-        self.db = pymysql.connect(host=self.ip,user=self.username,password=self.password,port=self.port)
+        self.db = pymysql.connect(host=self.ip,user=self.username,password=self.password,port=self.port,database=self.database)
         self.cursor = self.db.cursor()
 
     # 通过schemata获取所有数据库名称
@@ -116,8 +118,8 @@ class DB:
             return tuple()
 
 if __name__ == '__main__':
-    db = DB('127.0.0.1','root','root',3306)
-    target_db = pymysql.connect(host='127.0.0.1',user='root',password='root',port=3307,database='dsm')
+    db = DB('127.0.0.1','root','root',3307,'demo_enc')
+    # target_db = pymysql.connect(host='127.0.0.1',user='root',password='root',port=3308,database='encrypt_db')
     databases = db.get_database()
     for database in databases:
         tables = db.get_table(database)
@@ -130,21 +132,21 @@ if __name__ == '__main__':
                     result = [database,table,column,identify_info(data_str)[1],identify_info(data_str)[0]]
                     print(result)
                     # # save to mysql
-                    database_name = result[0]
-                    table_name = result[1]
-                    column_name = result[2]
-                    simpling01 = result[3]
-                    classify = result[4]
-                    args = (database_name,table_name,column_name,simpling01,classify)
-                    print(args)
-                    sql = """insert into sdsm_metadata(database_name,table_name,column_name,simpling01,classify) values (%s,%s,%s,%s,%s)"""
-                    cursor = target_db.cursor()
-                    cursor.execute(sql,args)
-                    target_db.commit()
-                    # # save to local file
-                    # result_str = str(result) + "\r\n"
-                    # print(result_str)
-                    # with open('db_classify_result.txt','a+',encoding='utf-8') as f:
-                    #     f.write(result_str)
+                    # database_name = result[0]
+                    # table_name = result[1]
+                    # column_name = result[2]
+                    # simpling01 = result[3]
+                    # classify = result[4]
+                    # args = (database_name,table_name,column_name,simpling01,classify)
+                    # print(args)
+                    # sql = """insert into sdsm_metadata(database_name,table_name,column_name,simpling01,classify) values (%s,%s,%s,%s,%s)"""
+                    # cursor = target_db.cursor()
+                    # cursor.execute(sql,args)
+                    # target_db.commit()
+                    # save to local file
+                    result_str = str(result) + "\r\n"
+                    print(result_str)
+                    with open('db_classify_result.txt','a+',encoding='utf-8') as f:
+                        f.write(result_str)
 
-    target_db.close()
+    # target_db.close()
