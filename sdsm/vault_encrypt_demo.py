@@ -2,18 +2,12 @@ import base64
 import json
 import requests
 import pymysql
+import os
 
-# 1.建立数据库链接，读取数据库字段
-conn = pymysql.connect(host='127.0.0.1',user='root',password='root',database='encrypt_db',port=3308)
-cursor = conn.cursor()
-sql = '''select * from t_encrypt -- where phone='18516014955\''''
-cursor.execute(sql)
-# conn.commit()
-results = cursor.fetchall()
-conn.close()
 
-# 2.vault加密、解密接口调用
+os.environ['VAULT_TOKEN']='s.dzigDUueYlAtDd4isewAz3ml'
 
+# 1.vault加密、解密接口调用
 # curl --header "X-Vault-Token:$VAULT_TOKEN"
 # --request POST --data '{"ciphertext":"vault:v1:3AJH0GG6JSUDLLqlEhgCgnvamtXXlIxvDqnVy8yqYuO9uf/tQbM0"}'
 # http://127.0.0.1:8200/v1/encryption/decrypt/datakey
@@ -40,6 +34,22 @@ def decrypt(cipher_text):
     return plain_text
 
 if __name__ == '__main__':
+
+    # 从Vault 获取数据库动态凭证，接口：http://127.0.0.1:8200/v1/database/creds/my-ro
+    username_password_url = 'http://127.0.0.1:8200/v1/database/creds/my-ro'
+    resp = requests.get(url=username_password_url, headers={"X-Vault-Token": os.environ['VAULT_TOKEN']}).text
+    db_user = json.loads(resp).get('data').get('username')
+    db_password = json.loads(resp).get('data').get('password')
+
+    # 建立数据库链接，读取数据库字段
+    conn = pymysql.connect(host='127.0.0.1', user=db_user, password=db_password, port=3307, database='demo_enc')
+    cursor = conn.cursor()
+    sql = '''select * from t_encrypt'''
+    cursor.execute(sql)
+    # # conn.commit()
+    results = cursor.fetchall()
+    conn.close()
+
     for item in results:
         encoding_phone = base64.b64encode(item[2].encode('utf-8'))
         cipher_phone = encrypt(encoding_phone)
