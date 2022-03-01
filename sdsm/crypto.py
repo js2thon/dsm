@@ -1,4 +1,10 @@
+import base64
+import binascii
 import rsa
+from Crypto.Cipher import AES
+from Crypto import Random
+from binascii import b2a_hex,a2b_hex
+
 
 # 汇总各类加解密算法调用示例rsa、aes、sm4
 # 1.非对称加解密rsa实现
@@ -35,8 +41,41 @@ class rsa_algorithm():
         return plain_data
 
 # 2.对称加密aes实现
+# 加密数据支持字符串，不支持int类型
+# 注意密钥key长度16bytes
 class aes_algorithm():
-    pass
+
+    def __init__(self,key):
+        self.mode = AES.MODE_CBC
+        self.key = key.encode('utf-8')
+        self.bs = AES.key_size[0]
+        self.iv = Random.new().read(AES.key_size[0])
+        self.padding = lambda s: s + (self.bs - len(s) % self.bs) * chr(self.bs - len(s) % self.bs)
+
+    def encrypt_with_aes(self,data):
+        cryptor = AES.new(self.key,self.mode,self.iv)
+        base64_data = base64.b64encode(data.encode('utf-8'))
+        # 转成string类型，lambda函数中s需要传入字符串类型
+        str_data = str(base64_data.decode('utf-8'))
+        # padding填充后加密
+        cipher_data = cryptor.encrypt(self.padding(str_data).encode('utf-8'))
+        # print(type(cipher_data))
+
+        # 返回密文和原始明文长度
+        return cipher_data,len(str_data)
+
+    def decrypt_with_aes(self,cipher_data):
+        # 解密过程与加密一一对应
+        decryptor = AES.new(self.key,mode=AES.MODE_CBC,iv=self.iv)
+        # 1.获取密文值进行解密，密文为string类型
+        decrypted_data = decryptor.decrypt(cipher_data[0]).decode('utf-8')
+        bytes_data = decrypted_data.encode('utf-8')
+        base64_data = bytes_data[:cipher_data[1]]
+        # 对解密后的bytes进行base64解码处理
+        plain_data = base64.b64decode(base64_data).decode('utf-8')
+
+        return plain_data
+
 
 # 3.国密对称加密sm4实现
 class sm4_algorithm():
@@ -44,9 +83,12 @@ class sm4_algorithm():
 
 if __name__ == '__main__':
 
-    rsa_algorithm.create_rsa_keys()
-    cipher = rsa_algorithm.encrypt_with_rsa('pwd')
-    plain = rsa_algorithm.decrypt_with_rsa(cipher)
-    print("cipher>>>: ",cipher,'\n',"plain>>>: ",plain)
+    aes_en = aes_algorithm('1234567890abcdef')
+    encrypted_data = aes_en.encrypt_with_aes('中国人')
+    decrypted_data = aes_en.decrypt_with_aes(encrypted_data)
+    print(decrypted_data)
 
-
+    # rsa_algorithm.create_rsa_keys()
+    # cipher = rsa_algorithm.encrypt_with_rsa('我是中国人')
+    # plain = rsa_algorithm.decrypt_with_rsa(cipher)
+    # print("cipher>>>: ",cipher,'\n',"plain>>>: ",plain)
