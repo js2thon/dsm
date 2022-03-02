@@ -6,6 +6,7 @@ from Crypto import Random
 from binascii import b2a_hex,a2b_hex
 
 
+
 # 汇总各类加解密算法调用示例rsa、aes、sm4
 # 1.非对称加解密rsa实现
 class rsa_algorithm():
@@ -48,12 +49,12 @@ class aes_algorithm():
     def __init__(self,key):
         self.mode = AES.MODE_CBC
         self.key = key.encode('utf-8')
-        self.bs = AES.key_size[0]
+        self.bs = AES.key_size[0] # 密钥长度16 bytes
         self.iv = Random.new().read(AES.key_size[0])
         self.padding = lambda s: s + (self.bs - len(s) % self.bs) * chr(self.bs - len(s) % self.bs)
 
     def encrypt_with_aes(self,data):
-        cryptor = AES.new(self.key,self.mode,self.iv)
+        cryptor = AES.new(key=self.key,mode=self.mode,iv=self.iv)
         base64_data = base64.b64encode(data.encode('utf-8'))
         # 转成string类型，lambda函数中s需要传入字符串类型
         str_data = str(base64_data.decode('utf-8'))
@@ -76,6 +77,23 @@ class aes_algorithm():
 
         return plain_data
 
+    def encrypt_with_aes_gcm(self,data):
+        # aes_gcm附加数据
+        associatedData = '我是中国人,this is add data'
+        cipher = AES.new(key=self.key,mode=AES.MODE_GCM,nonce=self.iv)
+        cipher.update(associatedData.encode())
+        # aes_gcm encrypt_and_digest返回元组(密文,消息认证码MAC值)
+        cipher_text,auth_tag = cipher.encrypt_and_digest(data.encode('utf-8'))
+        return cipher_text,auth_tag
+
+    def decrypt_with_aes_gcm(self,cipher_data):
+        associatedData = '我是中国人,this is add data'
+        cipher = AES.new(key=self.key,mode=AES.MODE_GCM,nonce=self.iv)
+        cipher.update(associatedData.encode())
+        plain_text = cipher.decrypt_and_verify(cipher_data[0],cipher_data[1]).decode('utf-8')
+        return plain_text
+
+
 
 # 3.国密对称加密sm4实现
 class sm4_algorithm():
@@ -83,10 +101,19 @@ class sm4_algorithm():
 
 if __name__ == '__main__':
 
+    # 初始化，传入密钥key值,长度16 bytes
     aes_en = aes_algorithm('1234567890abcdef')
-    encrypted_data = aes_en.encrypt_with_aes('中国人')
-    decrypted_data = aes_en.decrypt_with_aes(encrypted_data)
-    print(decrypted_data)
+    #
+    # encrypted_data = aes_en.encrypt_with_aes('中国人')
+    # decrypted_data = aes_en.decrypt_with_aes(encrypted_data)
+    # print(decrypted_data)
+
+    encrypted_data = aes_en.encrypt_with_aes_gcm('我是中国人')
+    print('en:aes-gcm:',encrypted_data)
+    decrypted_data = aes_en.decrypt_with_aes_gcm(encrypted_data)
+    print('de:aes-gcm:',decrypted_data)
+
+
 
     # rsa_algorithm.create_rsa_keys()
     # cipher = rsa_algorithm.encrypt_with_rsa('我是中国人')
