@@ -4,6 +4,7 @@ import rsa
 from Crypto.Cipher import AES
 from Crypto import Random
 from binascii import b2a_hex,a2b_hex
+from gmssl.sm4 import CryptSM4
 
 
 
