@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <link href="https://fastly.jsdelivr.net/npm/@bootcss/v3.bootcss.com@1.0.31/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"/>
+</head>
+
+<body>
+    <p>敏感数据分类分级抽样结果展示
+    <table  class="table table-hover table-bordered table-striped" style="font-size: smaller">
+        <tr style="height: auto">
+            <th>No.</th>
+            <th>ID</th>
+            <th>日期</th>
+            <th>数据库名称</th>
+            <th>表名称</th>
+            <th>列名称</th>
+            <th>采样数据</th>
+            <th>分类分级</th>
+        </tr>
+
+
+            {% for i in metadataapi %}
+                <tr>
+                    <td nowrap>{{ forloop.counter }}</td>
+                    <td nowrap>{{ i.id }}</td>
+                    <td nowrap>{{ i.datetime }}</td>
+                    <td nowrap>{{ i.database_name }}</td>
+                    <td nowrap>{{ i.table_name }}</td>
+                    <td nowrap>{{ i.column_name }}</td>
+                    <td>{{ i.simpling01 }}</td>
+                    <td nowrap>{{ i.classify }}</td>
+                </tr>
+            {% endfor %}
+</table>
+</body>
+</html>

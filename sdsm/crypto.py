@@ -1,5 +1,7 @@
 import base64
 import binascii
+import json
+
 import rsa
 from Crypto.Cipher import AES
 from Crypto import Random
@@ -100,19 +102,19 @@ class aes_algorithm():
 class sm4_algorithm():
     pass
 
-if __name__ == '__main__':
+# if __name__ == '__main__':
 
     # 初始化，传入密钥key值,长度16 bytes
-    aes_en = aes_algorithm('1234567890abcdef')
+    # aes_en = aes_algorithm('1234567890abcdef')
     #
     # encrypted_data = aes_en.encrypt_with_aes('中国人')
     # decrypted_data = aes_en.decrypt_with_aes(encrypted_data)
     # print(decrypted_data)
 
-    encrypted_data = aes_en.encrypt_with_aes_gcm('我是中国人')
-    print('en:aes-gcm:',encrypted_data)
-    decrypted_data = aes_en.decrypt_with_aes_gcm(encrypted_data)
-    print('de:aes-gcm:',decrypted_data)
+    # encrypted_data = aes_en.encrypt_with_aes_gcm('我是中国人')
+    # print('en:aes-gcm:',encrypted_data)
+    # decrypted_data = aes_en.decrypt_with_aes_gcm(encrypted_data)
+    # print('de:aes-gcm:',decrypted_data)
 
 
 
@@ -120,3 +122,5 @@ if __name__ == '__main__':
     # cipher = rsa_algorithm.encrypt_with_rsa('我是中国人')
     # plain = rsa_algorithm.decrypt_with_rsa(cipher)
     # print("cipher>>>: ",cipher,'\n',"plain>>>: ",plain)
+
+

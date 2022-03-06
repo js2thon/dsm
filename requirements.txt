@@ -1,0 +1,13 @@
+certifi==2021.10.8
+chardet==4.0.0
+gmssl==3.2.1
+hanlp-downloader==0.0.25
+idna==2.10
+pip==20.3.4
+pycryptodome==3.14.1
+pycryptodome-test-vectors==1.0.7
+pycryptodomex==3.14.1
+requests==2.27.1
+setuptools==41.2.0
+urllib3==1.26.8
+wheel==0.37.1

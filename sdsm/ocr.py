@@ -9,4 +9,4 @@ reader = easyocr.Reader(['ch_sim','en'],gpu=False)
 result = reader.readtext('test123.jpeg')
 
 for i in result:
-    print(i[-2:])
+    print(i[-2])

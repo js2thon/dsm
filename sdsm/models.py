@@ -27,4 +27,11 @@ class BaseSensitiveInfo(models.Model):
     def __str__(self):
         return self.数据库
 
-
+class Metadata(models.Model):
+    datetime = models.CharField(max_length=200)
+    id = models.CharField(primary_key=True,max_length=100)
+    database_name = models.CharField(max_length=200)
+    table_name = models.CharField(max_length=200)
+    column_name = models.CharField(max_length=200)
+    simpling01 = models.CharField(max_length=200)
+    classify = models.CharField(max_length=100)
