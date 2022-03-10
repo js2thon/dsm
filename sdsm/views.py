@@ -68,7 +68,7 @@ class MetadataView(ListCreateAPIView):
         return data
 
     def get(self,request):
-        queryset = Metadata.objects.all()[:100] # .filter(classify='手机号')
+        queryset = Metadata.objects.all()[:20] # .filter(classify='手机号')
         serializer_class = MetadataSerializer(queryset,many=True)
         pagination_class = PageNumberPagination
         data = serializer_class.data

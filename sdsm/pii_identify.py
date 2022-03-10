@@ -1,10 +1,11 @@
 import re
 import pymysql
+from pyhanlp import *
 
 
 # 识别个人信息方法
 def identify_info(value):
-    # 识别手机号
+    # 1.识别手机号
     def identify_phone(value):
         try:
             int(value)
@@ -16,7 +17,7 @@ def identify_info(value):
         except ValueError:
             return '非法输入', value
 
-    # 识别身份证号
+    # 2.识别身份证号
     def identify_pii(value):
         str_to_int = {'0': 0, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5,
                       '6': 6, '7': 7, '8': 8, '9': 9, 'X': 10}
@@ -40,7 +41,7 @@ def identify_info(value):
         except TypeError:
                 return '非法输入', value
 
-    # 识别银行卡
+    # 3.识别银行卡
     def identify_bank_card(value):
         total = 0
         card_num_length = len(value)
@@ -61,22 +62,49 @@ def identify_info(value):
         else:
             return ('非法输入', value)
 
+    # 4.识别地址信息
+    """
+    导入pyhanlp模块，输入值地址开头且地址统计>=3即判断为地址信息
+    """
+    def identify_address(value):
+        if not value:
+            return '其他', '其他'
+        CRFnewSegment = HanLP.newSegment("crf")
+        address_list = CRFnewSegment.seg(value)
+        dict = {}
+        for i in address_list:
+            dict[str(i.word)] = [str(i.nature)]
+
+        ADDR_CODE = r'(ns|nsf)'  # 地址：ns|nsf  || 姓名：nr
+        addr_count = len(list(filter(lambda x: x == ['ns'] or x == ['nsf'], dict.values())))
+        for addr, code in dict.items():
+            code = str(code)
+            if re.search(ADDR_CODE, code) and addr_count >= 3:
+                return '地址', value
+            else:
+                return '非法输入', value
+
     # 数据库结果集识别结果输出
     if identify_phone(value)[0] == '手机号':
         return identify_phone(value)
     elif identify_pii(value)[0] == '身份证号':
         return identify_pii(value)
-    else:
+    elif identify_bank_card(value)[0] == '银行卡':
         return identify_bank_card(value)
+    elif identify_address(value)[0] == '地址':
+        return identify_address(value)
+    else:
+        return '其他',value
 
 class DB:
-    def __init__(self,ip,username,password,port,database):
+    def __init__(self,ip,username,password,port,database,charset):
         self.ip = ip
         self.port = port
         self.database = database
         self.username = username
         self.password = password
-        self.db = pymysql.connect(host=self.ip,user=self.username,password=self.password,port=self.port,database=self.database)
+        self.charset = charset
+        self.db = pymysql.connect(host=self.ip,user=self.username,password=self.password,port=self.port,database=self.database,charset=self.charset)
         self.cursor = self.db.cursor()
 
     # 通过schemata获取所有数据库名称
@@ -118,7 +146,7 @@ class DB:
             return tuple()
 
 if __name__ == '__main__':
-    db = DB('127.0.0.1','root','root',3307,'demo_enc')
+    db = DB('127.0.0.1','root','root',3307,'dsm','utf8')
     # target_db = pymysql.connect(host='127.0.0.1',user='root',password='root',port=3308,database='encrypt_db')
     databases = db.get_database()
     for database in databases:
