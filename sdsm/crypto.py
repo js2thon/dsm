@@ -70,7 +70,7 @@ class aes_algorithm():
 
     def decrypt_with_aes(self,cipher_data):
         # 解密过程与加密一一对应
-        decryptor = AES.new(self.key,mode=AES.MODE_CBC,iv=self.iv)
+        decryptor = AES.new(self.key,mode=self.mode,iv=self.iv)
         # 1.获取密文值进行解密，密文为string类型
         decrypted_data = decryptor.decrypt(cipher_data[0]).decode('utf-8')
         bytes_data = decrypted_data.encode('utf-8')

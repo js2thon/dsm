@@ -229,8 +229,14 @@ def check_address(value):
     for i in address_list:
         dict[str(i.word)] = [str(i.nature)]
 
+    print(dict)
     ADDR_CODE = r'(ns|nsf)'  # 地址：ns|nsf  || 姓名：nr
     addr_count = len(list(filter(lambda x:x==['ns'] or x ==['nsf'],dict.values())))
+
+    # addr_dict = Counter(str(value) for value in dict.values() if str(value) == "['ns']" or str(value) == "['nsf']")
+    # addr_count1 = addr_dict["['ns']"] + addr_dict["['nsf']"]
+
+
     for addr,code in dict.items():
         code = str(code)
         if re.search(ADDR_CODE,code) and addr_count >= 3:
@@ -238,6 +244,16 @@ def check_address(value):
         else:
             return '非法输入', value
 
-print(check_address('中国'))
+
+print(check_address('中国上海市松江区'))
 
 
+# import bisect
+# import random
+# SIZE = 7
+# random.seed(1729)
+# my_list = []
+# for i in range(SIZE):
+#     new_item = random.randrange(SIZE * 2)
+#     bisect.insort(my_list,new_item)
+#     print('%2d->' %new_item,my_list)
