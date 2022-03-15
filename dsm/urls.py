@@ -17,6 +17,7 @@ from django.contrib import admin
 from django.urls import path, include, re_path
 from rest_framework.routers import DefaultRouter
 from sdsm import views
+from rest_framework_jwt.views import obtain_jwt_token
 
 router = DefaultRouter()
 router.register('data',views.SensitiveDataViewSet)
@@ -26,6 +27,10 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     # path('metadata/', views.MetadataAPIView.as_view()),
     # path('metadata/', views.MetadataView.as_view()),
+    # path('metadata/', views.MetadataView.as_view()),# 未使用JWT认证
+    path('apiauth/', obtain_jwt_token),
+    path('login/', views.login),
+    path('logout/', views.logout),
     path('metadata/', views.MetadataView.as_view()),
     re_path('metadatadetail/(?P<pk>\d+)', views.MetadataViewDetail.as_view()),
     path('',include(router.urls)),

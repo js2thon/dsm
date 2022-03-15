@@ -1,7 +1,6 @@
 import base64
 import binascii
 import json
-
 import rsa
 from Crypto.Cipher import AES
 from Crypto import Random
@@ -9,11 +8,9 @@ from binascii import b2a_hex,a2b_hex
 from gmssl.sm4 import CryptSM4
 
 
-
 # 汇总各类加解密算法调用示例rsa、aes、sm4
 # 1.非对称加解密rsa实现
 class rsa_algorithm():
-
     @classmethod
     def create_rsa_keys(cls,bit_num=1024):
         public_key,private_key = rsa.newkeys(bit_num)

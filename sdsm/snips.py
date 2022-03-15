@@ -1,4 +1,5 @@
 import datetime
+from hmac import digest
 from multiprocessing import Process,Queue
 import os,time,random
 
@@ -216,36 +217,36 @@ Hello, jason (in Threading-t2)
 # text = "上海市松江区沪亭北路618弄"
 # print(client.lexer(text))
 
-from pyhanlp import *
-import re
-from collections import Counter
-
-def check_address(value):
-    if not value:
-        return '其他','其他'
-    CRFnewSegment = HanLP.newSegment("crf")
-    address_list = CRFnewSegment.seg(value)
-    dict = {}
-    for i in address_list:
-        dict[str(i.word)] = [str(i.nature)]
-
-    print(dict)
-    ADDR_CODE = r'(ns|nsf)'  # 地址：ns|nsf  || 姓名：nr
-    addr_count = len(list(filter(lambda x:x==['ns'] or x ==['nsf'],dict.values())))
-
-    # addr_dict = Counter(str(value) for value in dict.values() if str(value) == "['ns']" or str(value) == "['nsf']")
-    # addr_count1 = addr_dict["['ns']"] + addr_dict["['nsf']"]
-
-
-    for addr,code in dict.items():
-        code = str(code)
-        if re.search(ADDR_CODE,code) and addr_count >= 3:
-            return '地址', value
-        else:
-            return '非法输入', value
-
-
-print(check_address('中国上海市松江区'))
+# from pyhanlp import *
+# import re
+# from collections import Counter
+#
+# def check_address(value):
+#     if not value:
+#         return '其他','其他'
+#     CRFnewSegment = HanLP.newSegment("crf")
+#     address_list = CRFnewSegment.seg(value)
+#     dict = {}
+#     for i in address_list:
+#         dict[str(i.word)] = [str(i.nature)]
+#
+#     print(dict)
+#     ADDR_CODE = r'(ns|nsf)'  # 地址：ns|nsf  || 姓名：nr
+#     addr_count = len(list(filter(lambda x:x==['ns'] or x ==['nsf'],dict.values())))
+#
+#     # addr_dict = Counter(str(value) for value in dict.values() if str(value) == "['ns']" or str(value) == "['nsf']")
+#     # addr_count1 = addr_dict["['ns']"] + addr_dict["['nsf']"]
+#
+#
+#     for addr,code in dict.items():
+#         code = str(code)
+#         if re.search(ADDR_CODE,code) and addr_count >= 3:
+#             return '地址', value
+#         else:
+#             return '非法输入', value
+#
+#
+# print(check_address('中国上海市松江区'))
 
 
 # import bisect
@@ -257,3 +258,63 @@ print(check_address('中国上海市松江区'))
 #     new_item = random.randrange(SIZE * 2)
 #     bisect.insort(my_list,new_item)
 #     print('%2d->' %new_item,my_list)
+
+
+# class Bus:
+#     def __init__(self,passengers=None):
+#         if passengers is None:
+#             self.passengers = []
+#         else:
+#             self.passengers = list(passengers)
+#     def pick(self,name):
+#         self.passengers.append(name)
+#     def drop(self,name):
+#         self.passengers.remove(name)
+#
+# import copy
+# bus1 = Bus(['Alice','Bill','Claire','David'])
+# bus2 = copy.copy(bus1)
+# bus3 = copy.deepcopy(bus1)
+#
+# bus1.drop('Bill')
+# print(bus2.passengers)
+# print(bus3.passengers)
+
+import os,hashlib
+
+def encrypt_password(password):
+    salt = os.urandom(8)
+    print(f'salt:{salt}')
+    result = hashlib.sha256(password.encode()+salt).hexdigest()
+    return salt,result
+
+# print(encrypt_password('thisispass123'))
+
+
+import hmac,random
+
+def hmac_md5(key,s):
+    return hmac.new(key.encode('utf-8'),s.encode('utf-8'),'MD5').hexdigest()
+
+class User:
+    def __init__(self,username,password):
+        self.username = username
+        self.key = ''.join([chr(random.randint(48,122)) for i in range(20)])
+        self.password = hmac_md5(self.key,password)
+
+db = {
+    'michael':User('michael','123456'),
+    'bob':User('bob','abc99')
+}
+
+def login(username,password):
+    user = db[username]
+    print(user.password)
+    return user.password == hmac_md5(user.key,password)
+
+print(login('michael','123456'))
+
+import rest_framework_jwt
+
+
+
